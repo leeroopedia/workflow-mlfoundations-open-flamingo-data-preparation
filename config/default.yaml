@@ -1,0 +1,67 @@
+# ============================================================
+# Data Preparation Pipeline Configuration
+# ============================================================
+# This file defines default parameters for converting raw
+# LAION and MMC4 datasets into WebDataset tar shards.
+
+# ----------------------------------------------------------
+# MMC4 Conversion Settings
+# ----------------------------------------------------------
+mmc4_conversion:
+  # Glob pattern for MMC4 ZIP archives (brace-expandable)
+  zip_files: "path/to/mmc4/shard_{0..23098}.zip"
+  # Directory containing downloaded MMC4 images (organized by shard index)
+  image_dir: "path/to/mmc4/images"
+  # Output directory for WebDataset tar shards
+  output_dir: "path/to/mmc4/wds_shards"
+  # Number of JSON documents per output tar shard
+  num_files_per_shard: 1000
+
+# ----------------------------------------------------------
+# LAION Validation Settings
+# ----------------------------------------------------------
+laion_validation:
+  # Glob pattern for LAION WebDataset tar shards (brace-expandable)
+  shard_pattern: "path/to/laion/shard-{0000..0999}.tar"
+  # Maximum number of shards to validate (0 = validate all)
+  max_shards_to_check: 10
+  # Whether to log per-shard statistics
+  verbose: true
+
+# ----------------------------------------------------------
+# Data Loading Pipeline Settings
+# ----------------------------------------------------------
+data_loading:
+  # Dataset type: "image_text" (LAION) or "mmc4"
+  dataset_type: "image_text"
+
+  # LAION-specific parameters
+  laion:
+    shards: "path/to/laion/shard-{0000..0999}.tar"
+    batch_size: 128
+    max_tokens: 32
+    train_num_samples: 1000000
+
+  # MMC4-specific parameters
+  mmc4:
+    shards: "path/to/mmc4/wds_shards/{000000000..000023098}.tar"
+    batch_size: 128
+    max_tokens: 256
+    train_num_samples: 500000
+    # Image-text similarity threshold for filtering
+    textsim_threshold: 30.0
+    # Minimum number of images per interleaved sequence
+    min_num_images: 1
+    # Maximum number of images per interleaved sequence
+    max_num_images: 6
+
+  # General loading parameters
+  num_workers: 4
+  seed: 42
+  dataset_resampled: false
+
+  # Shuffle buffer sizes
+  shard_shuffle_size: 2000
+  shard_shuffle_initial: 500
+  sample_shuffle_size: 5000
+  sample_shuffle_initial: 1000
